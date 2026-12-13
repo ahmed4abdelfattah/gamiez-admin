@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>👑 God Mode — إدارة ألعابنا</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- ===== Gate: signed out ===== -->
+<section id="gate-signed-out" class="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-icon">👑</div>
+    <h1>God Mode</h1>
+    <p class="gate-sub">لوحة إدارة ألعابنا — للأدمن فقط</p>
+    <button id="btn-sign-in" class="btn btn-google" type="button">
+      <span class="g-mark">G</span> تسجيل الدخول بجوجل
+    </button>
+    <p id="gate-error" class="gate-error" role="alert"></p>
+    <p class="gate-note">الحماية الحقيقية في قواعد قاعدة البيانات — أي حساب غير حساب الأدمن هيترفض حتى لو فتح الصفحة دي.</p>
+  </div>
+</section>
+
+<!-- ===== Gate: signed in but not admin ===== -->
+<section id="gate-forbidden" class="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-icon">⛔</div>
+    <h1>غير مصرّح</h1>
+    <p class="gate-sub">الحساب ده مش حساب الأدمن.</p>
+    <p class="gate-account" id="forbidden-account"></p>
+    <button id="btn-sign-out-forbidden" class="btn" type="button">تسجيل الخروج</button>
+  </div>
+</section>
+
+<!-- ===== Gate: loading ===== -->
+<section id="gate-loading" class="gate">
+  <div class="gate-card">
+    <div class="gate-icon">👑</div>
+    <p class="gate-sub">جارٍ التحقق من الجلسة…</p>
+  </div>
+</section>
+
+<!-- ===== App ===== -->
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="brand">👑 <strong>God Mode</strong> <span class="brand-sub">إدارة ألعابنا</span></div>
+    <div class="topbar-actions">
+      <span id="last-updated" class="muted" title="آخر تحديث للبيانات"></span>
+      <button id="btn-refresh" class="btn btn-small" type="button">⟳ تحديث</button>
+      <span id="admin-chip" class="admin-chip"></span>
+      <button id="btn-sign-out" class="btn btn-small" type="button">خروج</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" data-tab="overview" type="button">📊 نظرة عامة</button>
+    <button class="tab" data-tab="rooms" type="button">🎮 القعدات <span id="badge-rooms" class="badge"></span></button>
+    <button class="tab" data-tab="users" type="button">👥 المستخدمون <span id="badge-users" class="badge"></span></button>
+    <button class="tab" data-tab="leaderboard" type="button">🏆 لوحة الشرف</button>
+    <button class="tab" data-tab="cleanup" type="button">🧹 التنظيف</button>
+    <button class="tab" data-tab="audit" type="button">📜 سجل الإجراءات</button>
+  </nav>
+
+  <main>
+    <!-- Overview -->
+    <section id="tab-overview" class="panel is-active">
+      <div class="cards" id="overview-cards"></div>
+      <h2>القعدات حسب اللعبة</h2>
+      <div class="cards cards-small" id="overview-per-game"></div>
+    </section>
+
+    <!-- Rooms -->
+    <section id="tab-rooms" class="panel">
+      <div class="toolbar">
+        <input id="room-search" type="search" placeholder="بحث بكود القعدة أو اسم لاعب…">
+        <select id="room-filter-game"><option value="">كل الألعاب</option></select>
+        <select id="room-filter-phase"><option value="">كل المراحل</option></select>
+        <label class="check"><input id="room-filter-active" type="checkbox"> النشطة بس</label>
+      </div>
+      <div class="table-wrap">
+        <table class="table" id="rooms-table">
+          <thead><tr>
+            <th>الكود</th><th>اللعبة</th><th>المرحلة</th><th>الجولة</th>
+            <th>المضيف</th><th>اللاعبون</th><th>العمر</th><th>آخر نشاط</th><th>إجراءات</th>
+          </tr></thead>
+          <tbody id="rooms-body"></tbody>
+        </table>
+        <p id="rooms-empty" class="empty" hidden>مفيش قعدات مطابقة.</p>
+      </div>
+      <div id="room-inspect" class="inspect" hidden>
+        <div class="inspect-head">
+          <h2 id="inspect-title"></h2>
+          <span class="secret-tag">⚠ حالة كاملة بما فيها الأسرار (أدوار / كروت)</span>
+          <button id="inspect-close" class="btn btn-small" type="button">إغلاق</button>
+        </div>
+        <div id="inspect-body"></div>
+      </div>
+    </section>
+
+    <!-- Users -->
+    <section id="tab-users" class="panel">
+      <div class="toolbar">
+        <input id="user-search" type="search" placeholder="بحث بالاسم أو uid…">
+      </div>
+      <div class="table-wrap">
+        <table class="table" id="users-table">
+          <thead><tr>
+            <th>اللاعب</th><th>uid</th><th>لعب</th><th>فاز</th><th>نسبة الفوز</th>
+            <th>آخر تحديث للملف</th><th>إجراءات</th>
+          </tr></thead>
+          <tbody id="users-body"></tbody>
+        </table>
+        <p id="users-empty" class="empty" hidden>مفيش مستخدمين مطابقين.</p>
+      </div>
+      <div id="user-detail" class="inspect" hidden>
+        <div class="inspect-head">
+          <h2 id="user-detail-title"></h2>
+          <button id="user-detail-close" class="btn btn-small" type="button">إغلاق</button>
+        </div>
+        <div id="user-detail-body"></div>
+      </div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section id="tab-leaderboard" class="panel">
+      <div class="toolbar">
+        <select id="board-scope"></select>
+        <button id="btn-board-rebuild" class="btn btn-small" type="button">🔧 معاينة إعادة بناء اللوحة من بيانات المستخدمين</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>#</th><th>اللاعب</th><th>فوز</th><th>لعب</th><th>نسبة الفوز</th><th>uid</th><th>إجراءات</th></tr></thead>
+          <tbody id="board-body"></tbody>
+        </table>
+        <p id="board-empty" class="empty" hidden>اللوحة فاضية.</p>
+      </div>
+      <div id="board-diff" class="inspect" hidden>
+        <div class="inspect-head">
+          <h2>معاينة فروق إعادة البناء</h2>
+          <button id="board-diff-apply" class="btn btn-small btn-danger" type="button">تنفيذ الإصلاح</button>
+          <button id="board-diff-close" class="btn btn-small" type="button">إلغاء</button>
+        </div>
+        <div id="board-diff-body"></div>
+      </div>
+    </section>
+
+    <!-- Cleanup -->
+    <section id="tab-cleanup" class="panel">
+      <p class="hint">التنظيف بيشتغل بمعاينة أولاً (dry-run): هتشوف بالضبط إيه هيتمسح قبل أي تنفيذ.
+        القعدات اللي فيها حد متصل حالياً <strong>مش هتتمسح أبداً</strong> من هنا.
+        قاعدة المالك: القعدة الفاضية يوم كامل تتمسح نهائياً.</p>
+      <div class="toolbar cleanup-opts">
+        <label>قعدات خاملة أكتر من <input id="cleanup-idle-hours" type="number" min="1" value="24"> ساعة</label>
+        <label>قعدات فاضية/من غير متصلين أكتر من <input id="cleanup-empty-hours" type="number" min="1" value="24"> ساعة</label>
+        <label>أعضاء أشباح أوفلاين أكتر من <input id="cleanup-ghost-hours" type="number" min="1" value="24"> ساعة</label>
+        <button id="btn-cleanup-preview" class="btn btn-small" type="button">👁 معاينة</button>
+      </div>
+      <div id="cleanup-preview" hidden>
+        <div class="inspect-head">
+          <h2 id="cleanup-preview-title"></h2>
+          <button id="btn-cleanup-apply" class="btn btn-small btn-danger" type="button">تنفيذ الحذف</button>
+        </div>
+        <div id="cleanup-preview-body"></div>
+      </div>
+    </section>
+
+    <!-- Audit -->
+    <section id="tab-audit" class="panel">
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>الوقت</th><th>الإجراء</th><th>الهدف</th><th>تفاصيل</th></tr></thead>
+          <tbody id="audit-body"></tbody>
+        </table>
+        <p id="audit-empty" class="empty" hidden>مفيش إجراءات مسجلة لسه.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Confirm modal -->
+<div id="modal-backdrop" class="modal-backdrop" hidden>
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title"></h2>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button id="modal-cancel" class="btn" type="button">إلغاء</button>
+      <button id="modal-confirm" class="btn btn-danger" type="button">تأكيد</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/admin-core.js"></script>
+<script src="js/admin-app.js"></script>
+</body>
+</html>
